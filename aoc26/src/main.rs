@@ -1,6 +1,7 @@
 use time::{self, UtcOffset};
 use std::time::{Duration, Instant};
 mod days;
+mod input;
 
 fn main() {
     let start_time: Instant = Instant::now();

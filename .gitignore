@@ -25,3 +25,4 @@ rustc-ice-*.txt
 
 #ignore day .txt files
 aoc26/inputs/*.txt
+.vscode/tasks.json
