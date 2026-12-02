@@ -20,4 +20,5 @@ macro_rules! export_days {
 
 export_days!(
     1 => day_01,
+    2 => day_02,
 );
