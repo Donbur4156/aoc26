@@ -1,5 +1,5 @@
-use std::collections::HashSet;
-use itertools::{Combinations, Itertools};
+use std::{collections::HashSet, time::Instant};
+use itertools::{Combinations, Itertools, all};
 use std::iter::repeat_n;
 
 use crate::input;
@@ -24,39 +24,17 @@ pub fn run(input: &str) {
     }
     println!("Part 1: {}", instructions_total);
     
-    let mut negativ: HashSet<Vec<char>> = HashSet::new();
     let barcode = input.concat();
+    let barcode_blocks: Vec<char> = barcode.chars().collect();
     let mut instr_len = 1;
     'instr: loop {
-        let teiler: Vec<usize> = (1..=instr_len / 2).filter(|&t| instr_len % t == 0).collect();
-        for instr_comb in repeat_n(colors, instr_len).multi_cartesian_product() {
-            let ist_vielfaches = teiler.iter().any(|&t| {
-                let muster = &instr_comb[..t];
-                instr_comb.chunks(t).all(|chunk| chunk == muster) && negativ.contains(muster)
-            });
-            if ist_vielfaches {
-                continue;
-            }
-            if impr_prove_instruction(&instr_comb, &barcode) {
-                break 'instr
-            }
-            negativ.insert(instr_comb);
+        if prove_blockwise(barcode_blocks.clone(), instr_len) {
+            break;
         }
-        println!("{instr_len}");
         instr_len += 1;
     }
     
     println!("Part 2: {}", instr_len);
-}
-
-fn prove_instruction(instruction: Vec<char>, barcode: String) -> bool {
-    let mut instructions = instruction.iter().copied().cycle();
-    for c in barcode.chars() {
-        if c != instructions.next().unwrap() && c != '?' {
-            return false
-        }
-    }
-    return true
 }
 
 fn impr_prove_instruction(instruction: &[char], barcode: &str) -> bool {
@@ -66,6 +44,24 @@ fn impr_prove_instruction(instruction: &[char], barcode: &str) -> bool {
         .all(|(b,inst)| b == '?' || b == inst)
 }
 
+fn prove_blockwise(blocks: Vec<char>, chunk_size: usize) -> bool {
+    fn check_block(block: &[char], muster: &[char]) -> bool {
+        for (b, m) in block.iter().zip(muster) {
+            if !(b == &'?' || m == &'?' || b == m) {
+                return false;
+            }
+        }
+        true
+    } 
+    for block in blocks.chunks(chunk_size) {
+        if !blocks.chunks(chunk_size).all(|b| check_block(b, block)) {
+            return false
+        }
+    }
+    true
+}
+
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -74,5 +70,22 @@ mod tests {
     fn example() {
         let test = "rgbrgbrgbr\n?rv\no??v???y\n??bg?v??\n??b?????\n???";
         run(test);
+    }
+    
+    #[test]
+    fn test_blockwise() {
+        let test = "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r";
+        let mut input = crate::input::read_file_to_vec(test);
+        let barcode = input.concat();
+        let mut counter = 1;
+        let blocks: Vec<char> = barcode.chars().collect();
+        loop {
+            println!("{counter}");
+            if prove_blockwise(blocks.clone(), counter) {
+                break;
+            }
+            counter += 1;
+        }
+        println!("{counter}")
     }
 }
