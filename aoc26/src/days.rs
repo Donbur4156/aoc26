@@ -24,4 +24,5 @@ export_days!(
     3 => day_03,
     4 => day_04,
     5 => day_05,
+    6 => day_06,
 );
